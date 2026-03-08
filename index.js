@@ -9,7 +9,9 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const MONGODB_URI = process.env.MONGODB_URI || "mongodb://localhost:27017/student_demo_db";
+console.log(`🔧 Starting server in ${process.env.MONGODB_URI} `);
+
+const MONGODB_URI = process.env.MONGODB_URI;
 
 // Middleware
 app.use(cors());
@@ -18,7 +20,7 @@ app.use(express.urlencoded({ extended: true }));
 
 // --- DATABASE CONNECTION ---
 mongoose
-  .connect(MONGODB_URI)
+  .connect(MONGODB_URI) // Remove the options object entirely
   .then(() => console.log("✅ Successfully connected to MongoDB"))
   .catch((err) => {
     console.error("❌ MongoDB connection error:", err.message);
@@ -26,6 +28,8 @@ mongoose
   });
 
 // --- API ROUTES ---
+
+// http://localhost:3000/
 
 // 1. Home Route - Instruction for students
 app.get("/", (req, res) => {
@@ -39,6 +43,7 @@ app.get("/", (req, res) => {
       deleteUser: "DELETE /api/users/:id",
     },
     tip: "Make sure your MongoDB server is running!",
+    namesOfStudents: ["Semilore", "Catherine", "Riliwan", "Ngozi"],
   });
 });
 
@@ -48,7 +53,9 @@ app.get("/api/users", async (req, res) => {
     const users = await User.find().sort({ createdAt: -1 });
     res.status(200).json(users);
   } catch (error) {
-    res.status(500).json({ message: "Error fetching users", error: error.message });
+    res
+      .status(500)
+      .json({ message: "Error fetching users", error: error.message });
   }
 });
 
@@ -59,7 +66,9 @@ app.get("/api/users/:id", async (req, res) => {
     if (!user) return res.status(404).json({ message: "User not found" });
     res.status(200).json(user);
   } catch (error) {
-    res.status(500).json({ message: "Error fetching user", error: error.message });
+    res
+      .status(500)
+      .json({ message: "Error fetching user", error: error.message });
   }
 });
 
@@ -74,15 +83,32 @@ app.post("/api/users", async (req, res) => {
       return res.status(400).json({ message: "Email already exists" });
     }
 
+    if (age < 0 || age > 120) {
+      return res.status(400).json({ message: "Age must be between 0 and 120" });
+    }
+
+    const allowedStatuses = ["active", "inactive", "pending", "banned"];
+
+    if (status && !allowedStatuses.includes(status)) {
+      return res
+        .status(400)
+        .json({
+          message: `Status must be one of: ${allowedStatuses.join(", ")}`,
+        });
+    }
+
     const newUser = new User({ name, email, age, status, avatar });
+
     const savedUser = await newUser.save();
 
     res.status(201).json({
       message: "User created successfully! 🎉",
-      user: savedUser
+      user: savedUser,
     });
   } catch (error) {
-    res.status(400).json({ message: "Error creating user", error: error.message });
+    res
+      .status(400)
+      .json({ message: "Error creating user", error: error.message });
   }
 });
 
@@ -92,17 +118,20 @@ app.put("/api/users/:id", async (req, res) => {
     const updatedUser = await User.findByIdAndUpdate(
       req.params.id,
       { $set: req.body },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
 
-    if (!updatedUser) return res.status(404).json({ message: "User not found" });
+    if (!updatedUser)
+      return res.status(404).json({ message: "User not found" });
 
     res.status(200).json({
       message: "User updated successfully! 🛠️",
-      user: updatedUser
+      user: updatedUser,
     });
   } catch (error) {
-    res.status(400).json({ message: "Error updating user", error: error.message });
+    res
+      .status(400)
+      .json({ message: "Error updating user", error: error.message });
   }
 });
 
@@ -110,14 +139,17 @@ app.put("/api/users/:id", async (req, res) => {
 app.delete("/api/users/:id", async (req, res) => {
   try {
     const deletedUser = await User.findByIdAndDelete(req.params.id);
-    if (!deletedUser) return res.status(404).json({ message: "User not found" });
+    if (!deletedUser)
+      return res.status(404).json({ message: "User not found" });
 
     res.status(200).json({
       message: "User deleted successfully! 🗑️",
-      user: deletedUser
+      user: deletedUser,
     });
   } catch (error) {
-    res.status(500).json({ message: "Error deleting user", error: error.message });
+    res
+      .status(500)
+      .json({ message: "Error deleting user", error: error.message });
   }
 });
 

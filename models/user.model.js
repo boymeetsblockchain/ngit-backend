@@ -17,10 +17,11 @@ const userSchema = new mongoose.Schema(
     age: {
       type: Number,
       min: [0, "Age cannot be negative"],
+      max: [120, "Age cannot be greater than 120"],
     },
     status: {
       type: String,
-      enum: ["active", "inactive", "pending"],
+      enum: ["active", "inactive", "pending", "banned"],
       default: "active",
     },
     avatar: {
@@ -28,9 +29,20 @@ const userSchema = new mongoose.Schema(
       default: "https://api.dicebear.com/7.x/avataaars/svg?seed=user",
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const User = mongoose.model("User", userSchema);
 
 export default User;
+
+const user = {
+  id: "hjsbhjdjhdjidhjdhjd",
+  name: "John Doe",
+  email: "test@gmail.com",
+  age: 30,
+  status: "active",
+  avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=user",
+  createdAt: new Date(),
+  updatedAt: new Date(),
+};
