@@ -11,5 +11,8 @@
   "description": "",
   "dependencies": {
     "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "dotenv": "^17.3.1"
   }
 }
