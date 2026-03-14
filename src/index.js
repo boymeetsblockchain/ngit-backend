@@ -5,8 +5,6 @@ dotenv.config();
 
 const PORT = process.env.PORT;
 
-console.log(PORT);
-
 const app = express();
 
 // routes
