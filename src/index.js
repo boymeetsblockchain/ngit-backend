@@ -8,10 +8,12 @@ const PORT = process.env.PORT;
 
 const app = express();
 
-// routes
-app.use("/api/v1/users", userRouter);
+// middleware
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 // routes
+
 app.use("/api/v1/users", userRouter);
 
 app.listen(PORT, async () => {

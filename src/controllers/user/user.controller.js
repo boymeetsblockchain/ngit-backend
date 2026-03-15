@@ -10,16 +10,101 @@ const getUser = async (req, res) => {
   }
 };
 
-const getUserById = (req, res) => {
-  res.send("User route with id: " + req.params.id);
+const getUserById = async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    if (!id) {
+      res.status(400).json({ error: "User ID is required" });
+      return;
+    }
+
+    const user = await User.findById(id);
+
+    if (!user) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    } else {
+      res.json(user);
+    }
+  } catch (error) {
+    console.error("Error fetching user by ID:", error);
+    res
+      .status(500)
+      .json({ error: "An error occurred while fetching the user" });
+  }
 };
 
-const createUser = (req, res) => {
-  res.send("User route for creating a user");
+const createUser = async (req, res) => {
+  try {
+    const { name, email, age } = req.body;
+    if (age < 0 || age > 120) {
+      res.status(400).json({ error: "Age must be between 0 and 120" });
+      return;
+    }
+
+    const userEmailExist = await User.findOne({ email });
+
+    if (userEmailExist) {
+      res.status(400).json({ error: "Email already exists" });
+      return;
+    }
+
+    const newUser = new User({ name, email, age });
+    await newUser.save();
+    res.status(201).json(newUser);
+  } catch (error) {
+    console.error("Error creating user:", error);
+    res
+      .status(500)
+      .json({ error: "An error occurred while creating the user" });
+  }
 };
 
-const updateUser = (req, res) => {
-  res.send("User route for updating a user with id: " + req.params.id);
+const updateUser = async (req, res) => {
+  try {
+    const id = req.params.id;
+    if (!id) {
+      res.status(400).json({ error: "User ID is required" });
+      return;
+    }
+
+    const user = await User.findOneAndUpdate({ _id: id }, req.body, {
+      new: true,
+    });
+
+    return res.json(user);
+  } catch (error) {
+    console.error("Error updating user:", error);
+    res
+      .status(500)
+      .json({ error: "An error occurred while updating the user" });
+  }
+};
+
+const deleteUser = async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    if (!id) {
+      res.status(400).json({ error: "User ID is required" });
+      return;
+    }
+
+    const deletedUser = await User.findByIdAndDelete(id);
+
+    if (!deletedUser) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    } else {
+      res.json({ message: "User deleted successfully" });
+    }
+  } catch (error) {
+    console.error("Error deleting user:", error);
+    res
+      .status(500)
+      .json({ error: "An error occurred while deleting the user" });
+  }
 };
 
 module.exports = {
@@ -27,4 +112,5 @@ module.exports = {
   getUserById,
   createUser,
   updateUser,
+  deleteUser,
 };
