@@ -1,5 +1,13 @@
-const getUser = (req, res) => {
-  res.send("Users route");
+const User = require("../../models/users/user.model");
+
+const getUser = async (req, res) => {
+  try {
+    const users = await User.find();
+    res.json(users);
+  } catch (error) {
+    console.error("Error fetching users:", error);
+    res.status(500).json({ error: "An error occurred while fetching users" });
+  }
 };
 
 const getUserById = (req, res) => {
