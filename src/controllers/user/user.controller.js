@@ -123,10 +123,55 @@ const deleteUser = async (req, res) => {
   }
 };
 
+const loginUser = async (req, res) => {
+  const { email, password } = req.body;
+
+  try {
+    const userEmailExist = await User.findOne({ email });
+
+    if (!userEmailExist) {
+      res.status(400).json({ error: "User doesn't exist" });
+
+      return;
+    }
+
+    if (password < 6) {
+      res
+        .status(400)
+        .json({ error: "Password must be at least 6 characters long" });
+      return;
+    }
+
+    console.log("password in plain text" + password);
+    console.log("password from datbase " + userEmailExist.password);
+
+    const comparePassword = await bcrypt.compare(
+      password,
+      userEmailExist.password,
+    );
+
+    if (!comparePassword) {
+      res.status(401).json({
+        message: "Invalid credentials",
+      });
+      return;
+    }
+    res.status(200).json({
+      message: "User Logged in Successfully",
+    });
+  } catch (error) {
+    console.error("Error Logining user:", error);
+    res
+      .status(500)
+      .json({ error: "An error occurred while logining the user" });
+  }
+};
+
 module.exports = {
   getUser,
   getUserById,
   createUser,
   updateUser,
   deleteUser,
+  loginUser,
 };
