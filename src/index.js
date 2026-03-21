@@ -12,9 +12,20 @@ const app = express();
 // middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(errorHandler);
 
 app.use("/api/v1/users", userRouter);
+
+app.get("/test-400", (req, res, next) => {
+  const err = new Error("Custom Bad Request");
+  err.statusCode = 400;
+  next(err);
+});
+
+app.get("/test-500", (req, res, next) => {
+  throw new Error("Boom! Something crashed.");
+});
+
+app.use(errorHandler);
 
 app.listen(PORT, async () => {
   await connectDB();
