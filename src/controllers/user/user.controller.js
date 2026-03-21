@@ -1,4 +1,7 @@
+const bcrypt = require("bcryptjs");
 const User = require("../../models/users/user.model");
+
+const saltRounds = 10;
 
 const getUser = async (req, res) => {
   try {
@@ -37,11 +40,24 @@ const getUserById = async (req, res) => {
 
 const createUser = async (req, res) => {
   try {
-    const { name, email, age } = req.body;
+    const { name, email, age, password } = req.body;
+
     if (age < 0 || age > 120) {
       res.status(400).json({ error: "Age must be between 0 and 120" });
       return;
     }
+
+    if (password < 6) {
+      res
+        .status(400)
+        .json({ error: "Password must be at least 6 characters long" });
+      return;
+    }
+
+    console.log("password before hashing", password);
+
+    const hashedPassword = await bcrypt.hash(password, saltRounds);
+    console.log("hashed password", hashedPassword);
 
     const userEmailExist = await User.findOne({ email });
 
@@ -50,7 +66,7 @@ const createUser = async (req, res) => {
       return;
     }
 
-    const newUser = new User({ name, email, age });
+    const newUser = new User({ name, email, age, password: hashedPassword });
     await newUser.save();
     res.status(201).json(newUser);
   } catch (error) {
