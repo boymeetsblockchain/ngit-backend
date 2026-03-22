@@ -162,7 +162,7 @@ const loginUser = async (req, res) => {
 
     if (userEmailExist && comparePassword) {
       token = jwt.sign({ userId: userEmailExist._id }, JWT_TOKEN, {
-        expiresIn: "30d",
+        expiresIn: "1h",
       });
     }
     console.log(token);
@@ -175,6 +175,11 @@ const loginUser = async (req, res) => {
       .status(500)
       .json({ error: "An error occurred while logining the user" });
   }
+};
+
+const getSingleUser = async (req, res) => {
+  const user = await User.findById(req.user);
+  return res.status(200).json(user);
 };
 
 module.exports = {
