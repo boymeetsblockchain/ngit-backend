@@ -1,5 +1,8 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/users/user.model");
+const dotenv = require("dotenv").config();
+
+const JWT_TOKEN = process.env.JWT_TOKEN || "eheeewhwwjhhdud";
 
 const auth = async (req, res, next) => {
   let token;
@@ -8,11 +11,19 @@ const auth = async (req, res, next) => {
     req.headers.token ||
     req.headers["authorization"]?.split(" ")[1] ||
     req.cookies?.token;
+
   if (token) {
     try {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      console.log("===== step 1 =======");
+      console.log(token);
+      const decoded = jwt.verify(token, JWT_TOKEN);
+
+      console.log("===== step 2 =======");
       console.log(decoded);
-      req.user = await User.findById(decoded.userId).select("-password");
+
+      req.user = await User.findById(decoded.userId);
+
+      console.log("===== step 3=======");
 
       next();
     } catch (error) {

@@ -165,6 +165,7 @@ const loginUser = async (req, res) => {
         expiresIn: "1h",
       });
     }
+
     console.log(token);
     res.status(200).json({
       message: "User Logged in Successfully",
@@ -177,9 +178,9 @@ const loginUser = async (req, res) => {
   }
 };
 
-const getSingleUser = async (req, res) => {
-  const user = await User.findById(req.user);
-  return res.status(200).json(user);
+const getAuthenticatedUser = async (req, res) => {
+  // const user = await User.findById(req.user._id);
+  return res.status(200).json(req.user);
 };
 
 module.exports = {
@@ -189,4 +190,5 @@ module.exports = {
   updateUser,
   deleteUser,
   loginUser,
+  getAuthenticatedUser,
 };

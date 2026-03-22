@@ -7,11 +7,18 @@ const {
   updateUser,
   deleteUser,
   loginUser,
+  getAuthenticatedUser,
 } = require("../../controllers/user/user.controller");
+
+const auth = require("../../middlewares/auth.middleware");
 
 const userRouter = express.Router();
 
 userRouter.get("/", getUser);
+
+// authenticated routes
+
+userRouter.get("/authenticated", auth, getAuthenticatedUser);
 
 userRouter.get("/:id", getUserById);
 
