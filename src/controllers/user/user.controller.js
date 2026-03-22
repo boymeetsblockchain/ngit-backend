@@ -1,5 +1,9 @@
 const bcrypt = require("bcryptjs");
 const User = require("../../models/users/user.model");
+const jwt = require("jsonwebtoken");
+const dotenv = require("dotenv").config();
+
+const JWT_TOKEN = process.env.JWT_TOKEN || "eheeewhwwjhhdud";
 
 const saltRounds = 10;
 
@@ -142,9 +146,6 @@ const loginUser = async (req, res) => {
       return;
     }
 
-    console.log("password in plain text" + password);
-    console.log("password from datbase " + userEmailExist.password);
-
     const comparePassword = await bcrypt.compare(
       password,
       userEmailExist.password,
@@ -156,6 +157,15 @@ const loginUser = async (req, res) => {
       });
       return;
     }
+
+    let token;
+
+    if (userEmailExist && comparePassword) {
+      token = jwt.sign({ userId: userEmailExist._id }, JWT_TOKEN, {
+        expiresIn: "30d",
+      });
+    }
+    console.log(token);
     res.status(200).json({
       message: "User Logged in Successfully",
     });
