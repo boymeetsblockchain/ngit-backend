@@ -22,7 +22,9 @@ app.get("/test-400", (req, res, next) => {
 });
 
 app.get("/test-500", (req, res, next) => {
-  throw new Error("Boom! Something crashed.");
+  console.log(req.headers, req.cookies);
+  // throw new Error("Boom! Something crashed.");
+  return res.send("Test 500");
 });
 
 app.use(errorHandler);
