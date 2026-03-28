@@ -72,6 +72,7 @@ const getBook = async (req, res) => {
 };
 
 const updateBook = async (req, res) => {
+  const authenticatedUserId = req.user._id;
   const bookId = req.params.id;
 
   if (!bookId) {
@@ -80,6 +81,18 @@ const updateBook = async (req, res) => {
 
   try {
     const { title, description, version, year } = req.body;
+
+    const book = await Book.findById(bookId);
+
+    if (!book) {
+      return res.status(404).json({ message: "Book not found" });
+    }
+
+    if (book.author.toString() !== authenticatedUserId.toString()) {
+      return res
+        .status(403)
+        .json({ message: "You are not authorized to update this book" });
+    }
 
     const updatedBook = await Book.findByIdAndUpdate(
       bookId,
