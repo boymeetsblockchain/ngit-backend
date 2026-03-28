@@ -47,11 +47,76 @@ const getBooks = async (req, res) => {
   return res.status(200).json(books);
 };
 
-const getBook = async (req, res) => {};
+const getBook = async (req, res) => {
+  const bookId = req.params.id;
 
-const updateBook = async (req, res) => {};
+  if (!bookId) {
+    return res.status(400).json({ message: "Book ID is required" });
+  }
 
-const deleteBook = async (req, res) => {};
+  try {
+    const book = await Book.findById(bookId).populate(
+      "author",
+      "name email status avatar",
+    );
+
+    if (!book) {
+      return res.status(404).json({ message: "Book not found" });
+    }
+
+    return res.status(200).json(book);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Error fetching book" });
+  }
+};
+
+const updateBook = async (req, res) => {
+  const bookId = req.params.id;
+
+  if (!bookId) {
+    return res.status(400).json({ message: "Book ID is required" });
+  }
+
+  try {
+    const { title, description, version, year } = req.body;
+
+    const updatedBook = await Book.findByIdAndUpdate(
+      bookId,
+      {
+        title,
+        description,
+        version,
+        year,
+      },
+      { new: true },
+    );
+
+    return res.status(200).json(updatedBook);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Error updating book" });
+  }
+};
+
+const deleteBook = async (req, res) => {
+  const bookId = req.params.id;
+
+  if (!bookId) {
+    return res.status(400).json({ message: "Book ID is required" });
+  }
+
+  try {
+    const deletedBook = await Book.findByIdAndDelete(bookId);
+    if (!deletedBook) {
+      return res.status(404).json({ message: "Book not found" });
+    }
+    return res.status(200).json({ message: "Book deleted successfully" });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Error deleting book" });
+  }
+};
 
 module.exports = {
   createBook,
