@@ -169,6 +169,7 @@ const loginUser = async (req, res) => {
     console.log(token);
     res.status(200).json({
       message: "User Logged in Successfully",
+      token,
     });
   } catch (error) {
     console.error("Error Logining user:", error);

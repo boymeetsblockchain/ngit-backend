@@ -13,6 +13,7 @@ const {
 
 router.post("/", auth, createBook);
 router.get("/", getBooks);
+router.get("/protected", auth, getBooks);
 router.get("/:id", getBook);
 router.put("/:id", auth, updateBook);
 router.delete("/:id", auth, deleteBook);
