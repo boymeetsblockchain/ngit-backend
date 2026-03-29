@@ -11,6 +11,10 @@ const ticketSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
+    content: {
+      type: String,
+      required: true,
+    },
     // Reference to the User model with a unique constraint
     assignedTo: {
       type: mongoose.Schema.Types.ObjectId,
