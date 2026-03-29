@@ -1,6 +1,7 @@
 const express = require("express");
 const userRouter = require("./routes/users/user.route");
 const bookRouter = require("./routes/books/book.route");
+const ticketRouter = require("./routes/tickets/tickets.route");
 const dotenv = require("dotenv");
 const connectDB = require("./db");
 const errorHandler = require("./middlewares/error");
@@ -17,6 +18,7 @@ app.use(express.urlencoded({ extended: true }));
 // routes
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/books", bookRouter);
+app.use("/api/v1/tickets", ticketRouter);
 
 app.get("/test-400", (req, res, next) => {
   const err = new Error("Custom Bad Request");

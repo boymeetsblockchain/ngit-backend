@@ -1,9 +1,12 @@
 const express = require("express");
 const {
   createTicket,
+  getTicket,
+  deleteTicket,
+  updateTicket,
 } = require("../../controllers/tickets/tickets.controller");
 
-const auth = require("../../middleware/auth.middleware");
+const auth = require("../../middlewares/auth.middleware");
 const router = express.Router();
 
 router.post("/", auth, createTicket);
