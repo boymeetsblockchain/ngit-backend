@@ -13,6 +13,6 @@ const router = express.Router();
 router.post("/", authMiddleware, createCourse);
 router.get("/", getCourses);
 router.put("/:courseId/enroll", authMiddleware, enrollCourse);
-router.post("/:courseId/unenroll", unenrollCourse);
+router.put("/:courseId/unenroll", authMiddleware, unenrollCourse);
 
 module.exports = router;
