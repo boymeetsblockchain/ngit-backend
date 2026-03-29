@@ -1,4 +1,8 @@
+const Course = require("../../models/courses/course.model");
+const User = require("../../models/users/user.model");
+
 const createCourse = async (req, res) => {
+  const userId = req.user._id;
   const { title, courseBooks } = req.body;
 
   if (!title) {
@@ -17,6 +21,7 @@ const createCourse = async (req, res) => {
     const newCourse = new Course({
       title,
       courseBooks: courseBooks || [],
+      students: [userId], // Enroll the creator as the first student
     });
     await newCourse.save();
 
