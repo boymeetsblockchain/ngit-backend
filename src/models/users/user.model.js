@@ -33,6 +33,13 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: "https://api.dicebear.com/7.x/avataaars/svg?seed=user",
     },
+
+    courses: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Course", // Many Courses
+      },
+    ],
   },
   { timestamps: true },
 );
