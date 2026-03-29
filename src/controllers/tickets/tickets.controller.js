@@ -10,6 +10,14 @@ const createTicket = async (req, res) => {
   }
 
   try {
+    const ticketExists = await Ticket.findOne({ assignedTo: userId });
+
+    if (ticketExists) {
+      return res
+        .status(400)
+        .json({ message: "A ticket already exists for this user" });
+    }
+
     const newTicket = new Ticket({
       content,
       assignedTo: userId,
