@@ -13,6 +13,7 @@ const createCourse = async (req, res) => {
 
   if (courseBooks && !isAnArray) {
     return res
+
       .status(400)
       .json({ message: "courseBooks must be an array of strings" });
   }
@@ -34,9 +35,52 @@ const createCourse = async (req, res) => {
   }
 };
 
-const getCourses = async (req, res) => {};
+const getCourses = async (req, res) => {
+  const courses = await Course.find().populate("students", "name email");
+  return res.status(200).json(courses);
+};
 
-const enrollCourse = async (req, res) => {};
+const enrollCourse = async (req, res) => {
+  const courseId = req.params.courseId;
+  const userId = req.user._id;
+
+  if (!courseId) {
+    return res.status(400).json({ message: "Course ID is required" });
+  }
+
+  if (!userId) {
+    return res.status(400).json({ message: "User ID is required" });
+  }
+
+  try {
+    const course = await Course.findById(courseId);
+    if (!course) {
+      return res.status(404).json({ message: "Course not found" });
+    }
+
+    const isUserAlreadyEnrolled = course.students.includes(userId);
+    if (isUserAlreadyEnrolled) {
+      return res
+        .status(400)
+        .json({ message: "User is already enrolled in this course" });
+    }
+
+    const updatedCourse = await Course.findByIdAndUpdate(
+      courseId,
+      { $push: { students: userId } },
+
+      { new: true },
+    );
+
+    return res.status(200).json({
+      message: "Enrolled in course successfully",
+      course: updatedCourse,
+    });
+  } catch (error) {
+    console.error("Error enrolling in course:", error);
+    return res.status(400).json({ message: "Error enrolling in course" });
+  }
+};
 
 const unenrollCourse = async (req, res) => {};
 
