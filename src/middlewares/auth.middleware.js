@@ -17,6 +17,9 @@ const auth = async (req, res, next) => {
       console.log("===== step 1 =======");
       console.log(token);
       const decoded = jwt.verify(token, JWT_TOKEN);
+      if (decoded.exp < Date.now() / 1000) {
+        return res.status(401).json({ message: "Token expired" });
+      }
 
       console.log("===== step 2 =======");
       console.log(decoded);
