@@ -29,9 +29,14 @@ const userSchema = new mongoose.Schema(
       enum: ["active", "inactive", "pending", "banned"],
       default: "active",
     },
-    avatar: {
+    imageUrl: {
       type: String,
       default: "https://api.dicebear.com/7.x/avataaars/svg?seed=user",
+    },
+
+    authToken: {
+      type: String,
+      required: true,
     },
 
     courses: [

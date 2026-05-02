@@ -2,10 +2,9 @@ const bcrypt = require("bcryptjs");
 const User = require("../../models/users/user.model");
 const jwt = require("jsonwebtoken");
 const dotenv = require("dotenv").config();
-
 const JWT_TOKEN = process.env.JWT_TOKEN || "eheeewhwwjhhdud";
-
 const saltRounds = 10;
+const hashedDataFunction = require("../../utils/data");
 
 const getUser = async (req, res) => {
   try {
@@ -44,7 +43,7 @@ const getUserById = async (req, res) => {
 
 const createUser = async (req, res) => {
   try {
-    const { name, email, age, password } = req.body;
+    const { name, email, age, password, imageUrl, authToken } = req.body;
 
     if (age < 0 || age > 120) {
       res.status(400).json({ error: "Age must be between 0 and 120" });
@@ -58,10 +57,12 @@ const createUser = async (req, res) => {
       return;
     }
 
-    console.log("password before hashing", password);
+    const { hashedPassword, hashedAuthToken, hashedImageUrl } =
+      await hashedDataFunction(password, authToken, imageUrl);
 
-    const hashedPassword = await bcrypt.hash(password, saltRounds);
-    console.log("hashed password", hashedPassword);
+    // http://localhost:3000/api/v1/users/login
+
+    // u2yy24u24u4ui4244248939
 
     const userEmailExist = await User.findOne({ email });
 
@@ -70,7 +71,14 @@ const createUser = async (req, res) => {
       return;
     }
 
-    const newUser = new User({ name, email, age, password: hashedPassword });
+    const newUser = new User({
+      name,
+      email,
+      age,
+      password: hashedPassword,
+      imageUrl: hashedImageUrl,
+      authToken: hashedAuthToken,
+    });
     await newUser.save();
     res.status(201).json(newUser);
   } catch (error) {
