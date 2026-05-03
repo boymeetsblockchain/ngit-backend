@@ -11,4 +11,4 @@ const generateSecureImageAccess = async (imageUrl) => {
   };
 };
 
-modules.exports = generateSecureImageAccess;
+module.exports = generateSecureImageAccess;

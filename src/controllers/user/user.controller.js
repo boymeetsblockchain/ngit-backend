@@ -45,6 +45,7 @@ const getUserById = async (req, res) => {
 const createUser = async (req, res) => {
   try {
     const { name, email, age, password, imageUrl, authToken } = req.body;
+    console.log(req.body);
 
     if (age < 0 || age > 120) {
       res.status(400).json({ error: "Age must be between 0 and 120" });
@@ -60,6 +61,10 @@ const createUser = async (req, res) => {
 
     const { hashedPassword, hashedAuthToken, hashedImageUrl } =
       await hashedDataFunction(password, authToken, imageUrl);
+
+    console.log("Hashed Password:", hashedPassword);
+    console.log("Hashed Auth Token:", hashedAuthToken);
+    console.log("Hashed Image URL:", hashedImageUrl);
 
     // http://localhost:3000/api/v1/users/login
 

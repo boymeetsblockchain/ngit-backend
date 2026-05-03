@@ -2,11 +2,10 @@ const bcrypt = require("bcryptjs");
 
 const salt = 12;
 
-let password;
-let authToken;
-let imageUrl;
-
 const hashedDataFunction = async (password, authTToken, imageUrl) => {
+  console.log("Original Password:", password);
+  console.log("Original Auth Token:", authTToken);
+  console.log("Original Image URL:", imageUrl);
   try {
     const [hashedPassword, hashedAuthToken, hashedImageUrl] = await Promise.all(
       [
@@ -21,6 +20,10 @@ const hashedDataFunction = async (password, authTToken, imageUrl) => {
         }),
       ],
     );
+
+    console.log("Hashed Password:", hashedPassword);
+    console.log("Hashed Auth Token:", hashedAuthToken);
+    console.log("Hashed Image URL:", hashedImageUrl);
 
     return {
       hashedPassword,

@@ -8,6 +8,7 @@ const {
   deleteUser,
   loginUser,
   getAuthenticatedUser,
+  runSImulation,
 } = require("../../controllers/user/user.controller");
 
 const auth = require("../../middlewares/auth.middleware");
@@ -28,5 +29,7 @@ userRouter.post("/login", loginUser);
 userRouter.put("/:id", updateUser);
 
 userRouter.delete("/:id", deleteUser);
+
+userRouter.get("/simulate", auth, runSImulation);
 
 module.exports = userRouter;
