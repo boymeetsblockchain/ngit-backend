@@ -199,33 +199,37 @@ const getAuthenticatedUser = async (req, res) => {
 };
 
 const readImageAuthenticated = async (accessSignature, publicUrl) => {
-  const user = req.user;
-
   try {
     const isValidSignature = await bcrypt.compare(publicUrl, accessSignature);
 
+    console.log("Access Signature:", accessSignature);
+    console.log("Public URL:", publicUrl);
+    console.log("Is Valid Signature:", isValidSignature);
     if (isValidSignature) {
       return {
         status: 200,
         message: "Access Granted",
         data: {
-          imageStream: `[Binary Data for ${requestedUrl}]`,
+          imageStream: `[Binary Data for ${publicUrl}]`, // Simulated binary data
           metadata: { size: "2MB", type: "image/jpeg" },
         },
       };
     } else {
-      res.status(403).json({
+      return {
+        status: 403,
         message: "Access Denied",
-      });
+      };
     }
   } catch (error) {
-    res.status(500).json({
+    return {
+      status: 500,
       message: "An error occurred while validating access",
-    });
+      error: error.message,
+    };
   }
 };
 
-const runSImulation = async () => {
+const runSImulation = async (req, res) => {
   const imageUrl = "https://example.com/image.jpg";
 
   const { publicUrl, accessSignature } =
@@ -233,7 +237,10 @@ const runSImulation = async () => {
 
   const accessResult = await readImageAuthenticated(accessSignature, publicUrl);
 
-  console.log(accessResult);
+  res.status(accessResult.status).json({
+    message: accessResult.message,
+    data: accessResult.data,
+  });
 };
 
 module.exports = {

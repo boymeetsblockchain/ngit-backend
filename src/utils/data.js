@@ -1,23 +1,17 @@
 const bcrypt = require("bcryptjs");
 
-const salt = 12;
+const salt = 10;
 
-const hashedDataFunction = async (password, authTToken, imageUrl) => {
-  console.log("Original Password:", password);
-  console.log("Original Auth Token:", authTToken);
-  console.log("Original Image URL:", imageUrl);
+const hashedDataFunction = async (password, authToken, imageUrl) => {
+  console.log("--- Starting Hash Process ---");
+
   try {
+    // FIX: Return the promises directly. Promise.all will collect the actual hashes.
     const [hashedPassword, hashedAuthToken, hashedImageUrl] = await Promise.all(
       [
-        bcrypt.hash(password, salt).then((hash) => {
-          password = hash;
-        }),
-        bcrypt.hash(authTToken, salt).then((hash) => {
-          authToken = hash;
-        }),
-        bcrypt.hash(imageUrl, salt).then((hash) => {
-          imageUrl = hash;
-        }),
+        bcrypt.hash(password, salt),
+        bcrypt.hash(authToken, salt),
+        bcrypt.hash(imageUrl, salt),
       ],
     );
 
@@ -32,6 +26,7 @@ const hashedDataFunction = async (password, authTToken, imageUrl) => {
     };
   } catch (error) {
     console.error("Error hashing data:", error);
+    throw error; // Better to throw so the calling function knows it failed
   }
 };
 
