@@ -5,6 +5,7 @@ const dotenv = require("dotenv").config();
 const JWT_TOKEN = process.env.JWT_TOKEN || "eheeewhwwjhhdud";
 const saltRounds = 10;
 const hashedDataFunction = require("../../utils/data");
+const generateSecureImageAccess = require("../../utils/aws");
 
 const getUser = async (req, res) => {
   try {
@@ -192,6 +193,44 @@ const getAuthenticatedUser = async (req, res) => {
   return res.status(200).json(req.user);
 };
 
+const readImageAuthenticated = async (accessSignature, publicUrl) => {
+  const user = req.user;
+
+  try {
+    const isValidSignature = await bcrypt.compare(publicUrl, accessSignature);
+
+    if (isValidSignature) {
+      return {
+        status: 200,
+        message: "Access Granted",
+        data: {
+          imageStream: `[Binary Data for ${requestedUrl}]`,
+          metadata: { size: "2MB", type: "image/jpeg" },
+        },
+      };
+    } else {
+      res.status(403).json({
+        message: "Access Denied",
+      });
+    }
+  } catch (error) {
+    res.status(500).json({
+      message: "An error occurred while validating access",
+    });
+  }
+};
+
+const runSImulation = async () => {
+  const imageUrl = "https://example.com/image.jpg";
+
+  const { publicUrl, accessSignature } =
+    await generateSecureImageAccess(imageUrl);
+
+  const accessResult = await readImageAuthenticated(accessSignature, publicUrl);
+
+  console.log(accessResult);
+};
+
 module.exports = {
   getUser,
   getUserById,
@@ -200,4 +239,5 @@ module.exports = {
   deleteUser,
   loginUser,
   getAuthenticatedUser,
+  runSImulation,
 };
