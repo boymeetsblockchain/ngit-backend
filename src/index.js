@@ -6,6 +6,7 @@ const courseRouter = require("./routes/courses/course.route");
 const dotenv = require("dotenv");
 const connectDB = require("./db");
 const errorHandler = require("./middlewares/error");
+const { fetchFromApi } = require("./utils/api");
 dotenv.config();
 
 const PORT = process.env.PORT;
@@ -26,6 +27,16 @@ app.get("/test-400", (req, res, next) => {
   const err = new Error("Custom Bad Request");
   err.statusCode = 400;
   next(err);
+});
+
+app.get("/test-external-api", async (req, res, next) => {
+  try {
+    const data = await fetchFromApi();
+    res.json(data);
+  } catch (error) {
+    console.error("Error fetching from external API:", error);
+    next(error);
+  }
 });
 
 app.get("/test-500", (req, res, next) => {
