@@ -7,15 +7,25 @@ const dotenv = require("dotenv");
 const connectDB = require("./db");
 const errorHandler = require("./middlewares/error");
 const { fetchFromApi, fetchFromApiWithAxios } = require("./utils/api");
+const rateLimit = require("express-rate-limit");
 dotenv.config();
 
 const PORT = process.env.PORT;
 
 const app = express();
 
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100,
+  message: "Too many requests from this IP, please try again after 15 minutes",
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 // middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(limiter);
 
 // routes
 app.use("/api/v1/users", userRouter);
