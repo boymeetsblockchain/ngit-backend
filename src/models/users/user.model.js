@@ -34,11 +34,6 @@ const userSchema = new mongoose.Schema(
       default: "https://api.dicebear.com/7.x/avataaars/svg?seed=user",
     },
 
-    authToken: {
-      type: String,
-      required: true,
-    },
-
     courses: [
       {
         type: mongoose.Schema.Types.ObjectId,

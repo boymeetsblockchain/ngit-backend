@@ -4,8 +4,8 @@ const jwt = require("jsonwebtoken");
 const dotenv = require("dotenv").config();
 const JWT_TOKEN = process.env.JWT_TOKEN || "eheeewhwwjhhdud";
 const saltRounds = 10;
-const hashedDataFunction = require("../../utils/data");
 const generateSecureImageAccess = require("../../utils/aws");
+const { validationResult } = require("express-validator");
 
 const getUser = async (req, res) => {
   try {
@@ -44,33 +44,30 @@ const getUserById = async (req, res) => {
 
 const createUser = async (req, res) => {
   try {
-    const { name, email, age, password, imageUrl, authToken } = req.body;
-    console.log(req.body);
+    const { name, email, age, password, imageUrl } = req.body;
+    console.log("Received user data:", req.body);
+    console.log("Validation Errors:", validationResult(req).array());
+    console.log("Raw Password:", password);
 
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
     if (age < 0 || age > 120) {
       res.status(400).json({ error: "Age must be between 0 and 120" });
       return;
     }
 
-    if (password < 6) {
+    if (!password || password.length < 6) {
       res
         .status(400)
         .json({ error: "Password must be at least 6 characters long" });
       return;
     }
 
-    const { hashedPassword, hashedAuthToken, hashedImageUrl } =
-      await hashedDataFunction(password, authToken, imageUrl);
-
-    console.log("Hashed Password:", hashedPassword);
-    console.log("Hashed Auth Token:", hashedAuthToken);
-    console.log("Hashed Image URL:", hashedImageUrl);
-
-    // http://localhost:3000/api/v1/users/login
-
-    // u2yy24u24u4ui4244248939
-
     const userEmailExist = await User.findOne({ email });
+
+    const hashedPassword = await bcrypt.hash(password, saltRounds);
 
     if (userEmailExist) {
       res.status(400).json({ error: "Email already exists" });
@@ -82,8 +79,7 @@ const createUser = async (req, res) => {
       email,
       age,
       password: hashedPassword,
-      imageUrl: hashedImageUrl,
-      authToken: hashedAuthToken,
+      imageUrl,
     });
     await newUser.save();
     res.status(201).json(newUser);
@@ -153,7 +149,7 @@ const loginUser = async (req, res) => {
       return;
     }
 
-    if (password < 6) {
+    if (!password || password.length < 6) {
       res
         .status(400)
         .json({ error: "Password must be at least 6 characters long" });

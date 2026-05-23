@@ -12,6 +12,8 @@ const {
 
 const auth = require("../../middlewares/auth.middleware");
 
+const { body, validationResult } = require("express-validator");
+
 const rateLimit = require("express-rate-limit");
 const userRouter = express.Router();
 
@@ -30,7 +32,23 @@ userRouter.get("/simulate", runSImulation); // Now this will be caught first
 userRouter.get("/:id", getUserById);
 
 // 3. Post/Put/Delete
-userRouter.post("/", createUser);
+userRouter.post(
+  "/",
+  [
+    body("email")
+      .isEmail()
+      .withMessage("Invalid email format")
+      .normalizeEmail(),
+
+    body("name").notEmpty().withMessage("Name is required").trim().escape(),
+
+    body("password")
+      .isLength({ min: 6 })
+      .withMessage("Password must be at least 6 characters long"),
+  ],
+  createUser,
+);
+
 userRouter.post("/login", limiter, loginUser);
 userRouter.put("/:id", updateUser);
 userRouter.delete("/:id", deleteUser);
