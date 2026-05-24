@@ -8,6 +8,7 @@ const connectDB = require("./db");
 const errorHandler = require("./middlewares/error");
 const { fetchFromApi, fetchFromApiWithAxios } = require("./utils/api");
 const rateLimit = require("express-rate-limit");
+const helmet = require("helmet");
 dotenv.config();
 
 const PORT = process.env.PORT;
@@ -26,6 +27,7 @@ const limiter = rateLimit({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(limiter);
+app.use(helmet());
 
 // routes
 app.use("/api/v1/users", userRouter);
