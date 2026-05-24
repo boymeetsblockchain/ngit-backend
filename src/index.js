@@ -27,7 +27,7 @@ const limiter = rateLimit({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(limiter);
-app.use(helmet());
+// app.use(helmet());
 
 // routes
 app.use("/api/v1/users", userRouter);
@@ -61,14 +61,18 @@ app.get("/test-external-api-axios", async (req, res, next) => {
 });
 
 app.get("/test-500", (req, res, next) => {
-  console.log(req.headers, req.cookies);
+  console.log(req);
+  // return res.send(req);
   // throw new Error("Boom! Something crashed.");
   return res.send("Test 500");
 });
 
 app.use(errorHandler);
 
-app.listen(PORT, async () => {
+app.listen(PORT, async (req, res) => {
+  // console.log(req.headers);
   await connectDB();
   console.log(`Server is running on port ${PORT}`);
 });
+
+// jest
